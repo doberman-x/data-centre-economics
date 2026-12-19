@@ -1,11 +1,14 @@
-# Open Calculation Intelligence
+# Data Centre Cost Calculators
 
-**Version 0.7 · Data centre economics**
+**Open Calculation Intelligence** is a DOBERMAN X initiative for transparent, reproducible data centre economics.
 
-Author: Edward Trubin  
-Publisher: [DOBERMAN X](https://dobermanx.com/)
+Use five offline Node.js calculators for electricity prices, annual power cost and PUE, operating expenditure (OPEX), capital expenditure per MW (CAPEX), and GPU inference cost. Enter your own inputs or run the included synthetic examples. Results export as JSON or CSV, with units, scope and comparison limits made explicit. The CLI has no live market data or default tariffs.
 
-An offline, dependency-free Node.js CLI for transparent data centre economic calculations. Enter your own assumptions, quotes or normalized electricity observations and receive structured JSON or spreadsheet-safe CSV. Synthetic examples are included.
+![Data Centre Cost Calculators, Open Calculation Intelligence by DOBERMAN X](https://repository-images.githubusercontent.com/1502847704/9632ab5f-c93f-4c05-9d56-c06267a7ad98)
+
+[Download the verified v0.7 release](https://github.com/doberman-x/data-centre-cost-calculators/releases/tag/v0.7) · [European Data Centre Grid Connections](https://github.com/doberman-x/european-data-centre-grid-connections)
+
+Author: Edward Trubin · Publisher: [DOBERMAN X](https://dobermanx.com/)
 
 ## What it calculates
 
@@ -21,7 +24,12 @@ Calculations use explicit units, periods, currency, tax treatment and scope. Com
 
 ## Quick start
 
-Require Node.js 20 or later. No package installation is necessary. From the extracted distribution directory:
+Require Node.js 20 or later. No package installation is necessary. Extract the verified release ZIP and run the commands below. If you prefer a Git clone, clone the canonical URL first and run the same tests and CLI commands from the checkout. Skip `node preflight.cjs` in the clone because the archive inventory does not include `.git`.
+
+```sh
+git clone https://github.com/doberman-x/data-centre-cost-calculators.git
+cd data-centre-cost-calculators
+```
 
 ```sh
 node preflight.cjs

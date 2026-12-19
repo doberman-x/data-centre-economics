@@ -2,7 +2,7 @@
   "cff-version": "1.2.0",
   "message": "If you use this software, please cite it as below.",
   "type": "software",
-  "title": "Open Calculation Intelligence",
+  "title": "Data Centre Cost Calculators — Open Calculation Intelligence",
   "version": "0.7",
   "authors": [
     {
@@ -10,6 +10,16 @@
       "given-names": "Edward"
     }
   ],
-  "repository-code": "https://github.com/doberman-x/data-centre-economics",
-  "url": "https://dobermanx.com/"
+  "repository-code": "https://github.com/doberman-x/data-centre-cost-calculators",
+  "url": "https://dobermanx.com/",
+  "abstract": "Five offline Node.js calculators for data centre power and PUE, electricity price profiles, OPEX, CAPEX per MW and GPU inference cost.",
+  "keywords": [
+    "data centre economics",
+    "cost calculators",
+    "electricity prices",
+    "power usage effectiveness",
+    "OPEX",
+    "CAPEX",
+    "GPU inference"
+  ]
 }
