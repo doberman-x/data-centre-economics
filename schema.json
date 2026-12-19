@@ -1,0 +1,1833 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data centre economics v0.7 input contracts",
+  "$defs": {
+    "power": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tax": {
+          "enum": [
+            "excluding-all",
+            "excluding-recoverable",
+            "including-all"
+          ]
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "purchased",
+            "it",
+            "power"
+          ]
+        },
+        "ratePerMWh": {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "purchasedMWh": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "itMW": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "hours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8784
+        },
+        "loadFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pue": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "purchasedFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "calendarYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "purchasedMW": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ratePerKWh": {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "benchmark": {
+          "type": "object",
+          "properties": {
+            "dataset": {
+              "const": "nrg_pc_205"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "siteCountry": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "period": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-S[12]$"
+            },
+            "band": {
+              "const": "IE"
+            },
+            "tax": {
+              "const": "excluding-recoverable"
+            },
+            "currency": {
+              "const": "EUR"
+            },
+            "ratePerKWh": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "observed",
+                "provisional"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "captureId": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "retrievedDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "annualConfirmed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "dataset",
+            "country",
+            "siteCountry",
+            "period",
+            "band",
+            "tax",
+            "currency",
+            "ratePerKWh",
+            "status",
+            "source",
+            "captureId",
+            "retrievedDate",
+            "annualConfirmed"
+          ]
+        }
+      },
+      "required": [
+        "currency",
+        "tax",
+        "period",
+        "scope",
+        "mode",
+        "calendarYear"
+      ],
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [
+                "ratePerMWh"
+              ],
+              "properties": {
+                "ratePerKWh": false,
+                "benchmark": false
+              }
+            },
+            {
+              "required": [
+                "ratePerKWh"
+              ],
+              "properties": {
+                "ratePerMWh": false,
+                "benchmark": false
+              }
+            },
+            {
+              "required": [
+                "benchmark"
+              ],
+              "properties": {
+                "ratePerMWh": false,
+                "ratePerKWh": false
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "purchased"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "purchasedMWh"
+            ],
+            "properties": {
+              "itMW": false,
+              "hours": false,
+              "pue": false,
+              "loadFraction": false,
+              "purchasedFraction": false,
+              "purchasedMW": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "power"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "purchasedMW",
+              "hours"
+            ],
+            "properties": {
+              "purchasedMWh": false,
+              "itMW": false,
+              "pue": false,
+              "loadFraction": false,
+              "purchasedFraction": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "it"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "itMW",
+              "hours",
+              "loadFraction",
+              "pue",
+              "purchasedFraction"
+            ],
+            "properties": {
+              "purchasedMWh": false,
+              "purchasedMW": false
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "electricity": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "properties": {
+            "band": {
+              "enum": [
+                "ALL",
+                "IA",
+                "IB",
+                "IC",
+                "ID",
+                "IE",
+                "IF",
+                "IG",
+                "DA",
+                "DB",
+                "DC",
+                "DD",
+                "DE"
+              ]
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "period": {
+              "type": "string",
+              "pattern": "^\\d{4}-S[12]$"
+            },
+            "customer": {
+              "enum": [
+                "household",
+                "non-household"
+              ]
+            }
+          },
+          "required": [
+            "band",
+            "tax",
+            "currency",
+            "period",
+            "customer"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "customer": {
+                    "const": "household"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "band": {
+                    "enum": [
+                      "ALL",
+                      "DA",
+                      "DB",
+                      "DC",
+                      "DD",
+                      "DE"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "band": {
+                    "enum": [
+                      "ALL",
+                      "IA",
+                      "IB",
+                      "IC",
+                      "ID",
+                      "IE",
+                      "IF",
+                      "IG"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "band": {
+                "enum": [
+                  "ALL",
+                  "IA",
+                  "IB",
+                  "IC",
+                  "ID",
+                  "IE",
+                  "IF",
+                  "IG",
+                  "DA",
+                  "DB",
+                  "DC",
+                  "DD",
+                  "DE"
+                ]
+              },
+              "tax": {
+                "enum": [
+                  "excluding-all",
+                  "excluding-recoverable",
+                  "including-all"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^\\d{4}-S[12]$"
+              },
+              "country": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "pricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "customer": {
+                "enum": [
+                  "household",
+                  "non-household"
+                ]
+              }
+            },
+            "required": [
+              "band",
+              "tax",
+              "currency",
+              "period",
+              "country",
+              "pricePerKWh",
+              "status",
+              "source",
+              "customer"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "observed",
+                        "provisional",
+                        "break"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "pricePerKWh": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "missing",
+                        "confidential",
+                        "other"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "pricePerKWh": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "rounded-zero"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "pricePerKWh": {
+                      "enum": [
+                        0,
+                        null
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "customer": {
+                      "const": "household"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "band": {
+                      "enum": [
+                        "ALL",
+                        "DA",
+                        "DB",
+                        "DC",
+                        "DD",
+                        "DE"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "band": {
+                      "enum": [
+                        "ALL",
+                        "IA",
+                        "IB",
+                        "IC",
+                        "ID",
+                        "IE",
+                        "IF",
+                        "IG"
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "profile",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "opex": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tax": {
+          "enum": [
+            "excluding-all",
+            "excluding-recoverable",
+            "including-all"
+          ]
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "power": {
+          "$ref": "#/$defs/power"
+        },
+        "categories": {
+          "type": "object",
+          "properties": {
+            "nonElectricCooling": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "water": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maintenance": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "staffing": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "network": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "other": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "nonElectricCooling",
+            "water",
+            "maintenance",
+            "staffing",
+            "network",
+            "other"
+          ],
+          "additionalProperties": false
+        },
+        "calendarYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "includedIn": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "nonElectricCooling",
+              "water",
+              "maintenance",
+              "staffing",
+              "network",
+              "other"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "electricity",
+              "nonElectricCooling",
+              "water",
+              "maintenance",
+              "staffing",
+              "network",
+              "other"
+            ]
+          }
+        },
+        "electricityExtra": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "confirmedOutsideRate": {
+              "const": true
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "amount",
+            "confirmedOutsideRate",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "coverageConfirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "currency",
+        "tax",
+        "period",
+        "scope",
+        "power",
+        "categories",
+        "calendarYear",
+        "includedIn",
+        "coverageConfirmed"
+      ],
+      "additionalProperties": false
+    },
+    "capex": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tax": {
+          "enum": [
+            "excluding-all",
+            "excluding-recoverable",
+            "including-all"
+          ]
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "capex": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "denominator": {
+          "enum": [
+            "IT",
+            "grid-requested",
+            "grid-permitted",
+            "grid-energized",
+            "facility-design",
+            "grid-contracted"
+          ]
+        },
+        "priceYear": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "estimateStatus": {
+          "enum": [
+            "budget",
+            "contract",
+            "actual",
+            "announcement"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "capacity": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "capacityUnit": {
+          "enum": [
+            "MW",
+            "kW"
+          ]
+        },
+        "itSubtype": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "ownership": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "fxBasis": {
+          "enum": [
+            "native",
+            "unverified"
+          ]
+        },
+        "ownershipShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "constructionType": {
+          "enum": [
+            "new-build",
+            "expansion",
+            "retrofit",
+            "unknown"
+          ]
+        },
+        "maturity": {
+          "enum": [
+            "design",
+            "construction",
+            "complete",
+            "unknown"
+          ]
+        },
+        "technicalStandard": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "currency",
+        "tax",
+        "period",
+        "scope",
+        "capex",
+        "denominator",
+        "priceYear",
+        "estimateStatus",
+        "source",
+        "capacity",
+        "capacityUnit",
+        "phase",
+        "ownership",
+        "fxBasis",
+        "ownershipShare",
+        "constructionType",
+        "maturity",
+        "technicalStandard"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "denominator": {
+                "const": "IT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "itSubtype"
+            ]
+          },
+          "else": {
+            "properties": {
+              "itSubtype": false
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "gpu": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tax": {
+          "enum": [
+            "excluding-all",
+            "excluding-recoverable",
+            "including-all"
+          ]
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "method": {
+          "enum": [
+            "ownership",
+            "rental",
+            "cloud",
+            "api"
+          ]
+        },
+        "requests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fixedCost": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inputTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inputPerMillion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "outputTokensIncludingReasoning": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "outputPerMillion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "requestsPerReplica": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "purchase": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "residual": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "depreciationPeriods": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "wholeSystemKWh": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ratePerKWh": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "plannedHours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 744
+        },
+        "minimumHours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "billingIncrementHours": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "hourlyRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "variablePerRequest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "workload": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "modelRevision": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "qualityProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "trafficProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "window": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "retryPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "minQuality": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minSuccess": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxTTFTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxTPOTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "peakRequestsPerSecond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "task",
+            "modelRevision",
+            "qualityProtocol",
+            "trafficProtocol",
+            "region",
+            "window",
+            "retryPolicy",
+            "minQuality",
+            "minSuccess",
+            "maxTTFTms",
+            "maxTPOTms",
+            "peakRequestsPerSecond"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "modelRevision": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "qualityProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "trafficProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "window": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "retryPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "report": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "documented": {
+              "type": "boolean"
+            },
+            "quality": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "peakRequestsPerSecond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measuredRequests": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measuredReplicas": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "p95TTFTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "p95TPOTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "configuration": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "measuredHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 744
+            },
+            "sustainedRequestsPerSecond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sku": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "measurementDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "measuredAttempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "acceptedSuccesses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "endpointLimits": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "task",
+            "modelRevision",
+            "qualityProtocol",
+            "trafficProtocol",
+            "region",
+            "window",
+            "retryPolicy",
+            "report",
+            "documented",
+            "quality",
+            "peakRequestsPerSecond",
+            "measuredRequests",
+            "measuredReplicas",
+            "p95TTFTms",
+            "p95TPOTms",
+            "configuration",
+            "measuredHours",
+            "sustainedRequestsPerSecond",
+            "provider",
+            "sku",
+            "measurementDate",
+            "measuredAttempts",
+            "acceptedSuccesses"
+          ],
+          "additionalProperties": false
+        },
+        "quoteSource": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "quoteDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "quoteConfiguration": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "rentalBilling": {
+          "enum": [
+            "hourly",
+            "period"
+          ]
+        },
+        "periodRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tokenBilling": {
+          "enum": [
+            "all-requests-metered",
+            "discounted-or-exempt"
+          ]
+        },
+        "quotedReplicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "quoteProvider": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "quoteSku": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "quoteRegion": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "tokenDemand": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "horizonMonths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "setupPerUnit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "operationsPerUnitMonth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "activeW": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "idleW": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "poweredHours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 744
+        },
+        "billableHoursPerMonth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 744
+        },
+        "cloudProduct": {
+          "enum": [
+            "vm",
+            "managed"
+          ]
+        },
+        "outputTokenMode": {
+          "enum": [
+            "inclusive",
+            "separate"
+          ]
+        },
+        "visibleOutputTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "separateReasoningTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "currency",
+        "tax",
+        "period",
+        "scope",
+        "method",
+        "fixedCost",
+        "quoteSource",
+        "quoteDate",
+        "quoteConfiguration",
+        "quoteProvider",
+        "quoteSku",
+        "quoteRegion"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "api"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "inputTokens",
+              "inputPerMillion",
+              "outputPerMillion",
+              "tokenBilling",
+              "tokenDemand"
+            ],
+            "properties": {
+              "requestsPerReplica": false,
+              "variablePerRequest": false,
+              "quotedReplicas": false,
+              "rentalBilling": false,
+              "periodRate": false,
+              "cloudProduct": false,
+              "purchase": false,
+              "residual": false,
+              "depreciationPeriods": false,
+              "wholeSystemKWh": false,
+              "activeW": false,
+              "idleW": false,
+              "poweredHours": false,
+              "ratePerKWh": false,
+              "minimumHours": false,
+              "billingIncrementHours": false,
+              "hourlyRate": false,
+              "billableHoursPerMonth": false
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "outputTokenMode": {
+                      "const": "separate"
+                    }
+                  },
+                  "required": [
+                    "outputTokenMode"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "visibleOutputTokens",
+                    "separateReasoningTokens"
+                  ],
+                  "properties": {
+                    "outputTokensIncludingReasoning": false
+                  },
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "inputTokens": {
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "visibleOutputTokens": {
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "separateReasoningTokens": {
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "else": {
+                  "required": [
+                    "outputTokensIncludingReasoning"
+                  ],
+                  "properties": {
+                    "visibleOutputTokens": false,
+                    "separateReasoningTokens": false
+                  },
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "inputTokens": {
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "outputTokensIncludingReasoning": {
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "requests"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "plannedHours"
+                  ]
+                },
+                "else": {
+                  "properties": {
+                    "plannedHours": false,
+                    "workload": false,
+                    "evidence": false
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "properties": {
+              "inputTokens": false,
+              "inputPerMillion": false,
+              "outputTokensIncludingReasoning": false,
+              "outputPerMillion": false,
+              "tokenBilling": false,
+              "tokenDemand": false,
+              "outputTokenMode": false,
+              "visibleOutputTokens": false,
+              "separateReasoningTokens": false
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "quotedReplicas"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "requests": false,
+                    "requestsPerReplica": false,
+                    "variablePerRequest": false,
+                    "workload": false,
+                    "evidence": false
+                  }
+                },
+                "else": {
+                  "required": [
+                    "requests",
+                    "requestsPerReplica",
+                    "variablePerRequest",
+                    "plannedHours"
+                  ],
+                  "properties": {
+                    "quotedReplicas": false
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "ownership"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "purchase",
+              "residual",
+              "depreciationPeriods",
+              "ratePerKWh",
+              "plannedHours"
+            ],
+            "properties": {
+              "rentalBilling": false,
+              "periodRate": false,
+              "cloudProduct": false,
+              "minimumHours": false,
+              "billingIncrementHours": false,
+              "hourlyRate": false,
+              "billableHoursPerMonth": false
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "wholeSystemKWh"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "activeW": false,
+                    "idleW": false,
+                    "poweredHours": false
+                  }
+                },
+                "else": {
+                  "required": [
+                    "activeW",
+                    "idleW",
+                    "poweredHours"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "rental"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rentalBilling"
+            ],
+            "properties": {
+              "cloudProduct": false,
+              "purchase": false,
+              "residual": false,
+              "depreciationPeriods": false,
+              "wholeSystemKWh": false,
+              "activeW": false,
+              "idleW": false,
+              "poweredHours": false,
+              "ratePerKWh": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "rental"
+              },
+              "rentalBilling": {
+                "const": "period"
+              }
+            },
+            "required": [
+              "rentalBilling"
+            ]
+          },
+          "then": {
+            "required": [
+              "periodRate"
+            ],
+            "properties": {
+              "minimumHours": false,
+              "billingIncrementHours": false,
+              "hourlyRate": false,
+              "billableHoursPerMonth": false
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "quotedReplicas"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "plannedHours": false
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "method": {
+                    "const": "cloud"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "method": {
+                    "const": "rental"
+                  },
+                  "rentalBilling": {
+                    "const": "hourly"
+                  }
+                },
+                "required": [
+                  "rentalBilling"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "plannedHours",
+              "hourlyRate"
+            ],
+            "properties": {
+              "periodRate": false,
+              "purchase": false,
+              "residual": false,
+              "depreciationPeriods": false,
+              "wholeSystemKWh": false,
+              "activeW": false,
+              "idleW": false,
+              "poweredHours": false,
+              "ratePerKWh": false
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "billableHoursPerMonth"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "minimumHours": false,
+                    "billingIncrementHours": false
+                  }
+                },
+                "else": {
+                  "required": [
+                    "minimumHours",
+                    "billingIncrementHours"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "cloud"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cloudProduct"
+            ],
+            "properties": {
+              "rentalBilling": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "workload",
+              "requests",
+              "plannedHours"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "method": {
+                "const": "api"
+              },
+              "evidence": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "required": [
+                  "endpointLimits"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "evidence": {
+                "properties": {
+                  "endpointLimits": false
+                }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/power"
+    },
+    {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/power"
+      }
+    },
+    {
+      "$ref": "#/$defs/electricity"
+    },
+    {
+      "$ref": "#/$defs/opex"
+    },
+    {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/opex"
+      }
+    },
+    {
+      "$ref": "#/$defs/capex"
+    },
+    {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/capex"
+      }
+    },
+    {
+      "$ref": "#/$defs/gpu"
+    },
+    {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/gpu"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data centre economics v0.7 output contract",
+  "$defs": {
+    "power": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "period": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendarYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          },
+          "required": [
+            "currency",
+            "tax",
+            "period",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        "itMWh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "facilityMWh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "purchasedMWh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratePerMWh": {
+          "type": "number"
+        },
+        "cost": {
+          "type": "number"
+        },
+        "benchmark": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "dataset": {
+              "const": "nrg_pc_205"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "siteCountry": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "period": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-S[12]$"
+            },
+            "band": {
+              "const": "IE"
+            },
+            "tax": {
+              "const": "excluding-recoverable"
+            },
+            "currency": {
+              "const": "EUR"
+            },
+            "ratePerKWh": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "status": {
+              "enum": [
+                "observed",
+                "provisional"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "captureId": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "retrievedDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "annualConfirmed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "dataset",
+            "country",
+            "siteCountry",
+            "period",
+            "band",
+            "tax",
+            "currency",
+            "ratePerKWh",
+            "status",
+            "source",
+            "captureId",
+            "retrievedDate",
+            "annualConfirmed"
+          ]
+        }
+      },
+      "required": [
+        "basis",
+        "itMWh",
+        "facilityMWh",
+        "purchasedMWh",
+        "ratePerMWh",
+        "cost",
+        "benchmark"
+      ],
+      "additionalProperties": false
+    },
+    "electricity": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "properties": {
+            "band": {
+              "enum": [
+                "ALL",
+                "IA",
+                "IB",
+                "IC",
+                "ID",
+                "IE",
+                "IF",
+                "IG",
+                "DA",
+                "DB",
+                "DC",
+                "DD",
+                "DE"
+              ]
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "period": {
+              "type": "string",
+              "pattern": "^\\d{4}-S[12]$"
+            },
+            "customer": {
+              "enum": [
+                "household",
+                "non-household"
+              ]
+            }
+          },
+          "required": [
+            "band",
+            "tax",
+            "currency",
+            "period",
+            "customer"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "customer": {
+                    "const": "household"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "band": {
+                    "enum": [
+                      "ALL",
+                      "DA",
+                      "DB",
+                      "DC",
+                      "DD",
+                      "DE"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "band": {
+                    "enum": [
+                      "ALL",
+                      "IA",
+                      "IB",
+                      "IC",
+                      "ID",
+                      "IE",
+                      "IF",
+                      "IG"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "country": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "yoyPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "country",
+              "period",
+              "pricePerKWh",
+              "status",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "current": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "country": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "yoyPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "priorPeriod": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-S[12]$"
+              },
+              "priorPricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "priorStatus": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero",
+                  null
+                ]
+              },
+              "yoyReason": {
+                "enum": [
+                  "series-break",
+                  "current-unavailable",
+                  "prior-unavailable",
+                  "zero-prior",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "country",
+              "period",
+              "pricePerKWh",
+              "status",
+              "source",
+              "priorPeriod",
+              "priorPricePerKWh",
+              "priorStatus",
+              "yoyReason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ranking": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "country": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "yoyPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "priorPeriod": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-S[12]$"
+              },
+              "priorPricePerKWh": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "priorStatus": {
+                "enum": [
+                  "observed",
+                  "provisional",
+                  "missing",
+                  "confidential",
+                  "other",
+                  "break",
+                  "rounded-zero",
+                  null
+                ]
+              },
+              "yoyReason": {
+                "enum": [
+                  "series-break",
+                  "current-unavailable",
+                  "prior-unavailable",
+                  "zero-prior",
+                  null
+                ]
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "country",
+              "period",
+              "pricePerKWh",
+              "status",
+              "source",
+              "priorPeriod",
+              "priorPricePerKWh",
+              "priorStatus",
+              "yoyReason",
+              "rank"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "profile",
+        "history",
+        "current",
+        "ranking"
+      ],
+      "additionalProperties": false
+    },
+    "opex": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "period": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendarYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          },
+          "required": [
+            "currency",
+            "tax",
+            "period",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        "electricity": {
+          "type": "object",
+          "properties": {
+            "basis": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tax": {
+                  "enum": [
+                    "excluding-all",
+                    "excluding-recoverable",
+                    "including-all"
+                  ]
+                },
+                "period": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scope": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "calendarYear": {
+                  "type": "integer",
+                  "minimum": 1900,
+                  "maximum": 2200
+                }
+              },
+              "required": [
+                "currency",
+                "tax",
+                "period",
+                "scope"
+              ],
+              "additionalProperties": false
+            },
+            "itMWh": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "facilityMWh": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "purchasedMWh": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ratePerMWh": {
+              "type": "number"
+            },
+            "cost": {
+              "type": "number"
+            },
+            "benchmark": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "dataset": {
+                  "const": "nrg_pc_205"
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "siteCountry": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "period": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-S[12]$"
+                },
+                "band": {
+                  "const": "IE"
+                },
+                "tax": {
+                  "const": "excluding-recoverable"
+                },
+                "currency": {
+                  "const": "EUR"
+                },
+                "ratePerKWh": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "enum": [
+                    "observed",
+                    "provisional"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "captureId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "retrievedDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "annualConfirmed": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "dataset",
+                "country",
+                "siteCountry",
+                "period",
+                "band",
+                "tax",
+                "currency",
+                "ratePerKWh",
+                "status",
+                "source",
+                "captureId",
+                "retrievedDate",
+                "annualConfirmed"
+              ]
+            }
+          },
+          "required": [
+            "basis",
+            "itMWh",
+            "facilityMWh",
+            "purchasedMWh",
+            "ratePerMWh",
+            "cost",
+            "benchmark"
+          ],
+          "additionalProperties": false
+        },
+        "categories": {
+          "type": "object",
+          "properties": {
+            "electricity": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nonElectricCooling": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "water": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maintenance": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "staffing": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "network": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "other": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "electricity",
+            "nonElectricCooling",
+            "water",
+            "maintenance",
+            "staffing",
+            "network",
+            "other"
+          ],
+          "additionalProperties": false
+        },
+        "includedIn": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "nonElectricCooling",
+              "water",
+              "maintenance",
+              "staffing",
+              "network",
+              "other"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "electricity",
+              "nonElectricCooling",
+              "water",
+              "maintenance",
+              "staffing",
+              "network",
+              "other"
+            ]
+          }
+        },
+        "total": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "electricityExtra": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "confirmedOutsideRate": {
+              "const": true
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "amount",
+            "confirmedOutsideRate",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "coverageConfirmed": {
+          "type": "boolean"
+        },
+        "knownSubtotal": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis",
+        "electricity",
+        "categories",
+        "includedIn",
+        "total",
+        "electricityExtra",
+        "coverageConfirmed",
+        "knownSubtotal"
+      ],
+      "additionalProperties": false
+    },
+    "capex": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "period": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendarYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "denominator": {
+              "enum": [
+                "IT",
+                "grid-requested",
+                "grid-permitted",
+                "grid-energized",
+                "facility-design",
+                "grid-contracted"
+              ]
+            },
+            "itSubtype": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phase": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ownership": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fxBasis": {
+              "enum": [
+                "native",
+                "unverified"
+              ]
+            },
+            "priceYear": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "estimateStatus": {
+              "enum": [
+                "budget",
+                "contract",
+                "actual",
+                "announcement"
+              ]
+            },
+            "ownershipShare": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "constructionType": {
+              "enum": [
+                "new-build",
+                "expansion",
+                "retrofit",
+                "unknown"
+              ]
+            },
+            "maturity": {
+              "enum": [
+                "design",
+                "construction",
+                "complete",
+                "unknown"
+              ]
+            },
+            "technicalStandard": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "currency",
+            "tax",
+            "period",
+            "scope",
+            "denominator",
+            "itSubtype",
+            "phase",
+            "ownership",
+            "fxBasis",
+            "priceYear",
+            "estimateStatus",
+            "ownershipShare",
+            "constructionType",
+            "maturity",
+            "technicalStandard"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capex": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capacity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capacityUnit": {
+          "enum": [
+            "MW",
+            "kW"
+          ]
+        },
+        "mw": {
+          "type": "number",
+          "minimum": 0
+        },
+        "costPerMW": {
+          "type": "number",
+          "minimum": 0
+        },
+        "comparable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "basis",
+        "source",
+        "capex",
+        "capacity",
+        "capacityUnit",
+        "mw",
+        "costPerMW",
+        "comparable"
+      ],
+      "additionalProperties": false
+    },
+    "gpu": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tax": {
+              "enum": [
+                "excluding-all",
+                "excluding-recoverable",
+                "including-all"
+              ]
+            },
+            "period": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calendarYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "horizonMonths": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "currency",
+            "tax",
+            "period",
+            "scope",
+            "horizonMonths"
+          ],
+          "additionalProperties": false
+        },
+        "method": {
+          "enum": [
+            "ownership",
+            "rental",
+            "cloud",
+            "api"
+          ]
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1
+            },
+            "configuration": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sku": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "source",
+            "date",
+            "configuration",
+            "provider",
+            "sku",
+            "region"
+          ],
+          "additionalProperties": false
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "replicas": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "plannedHours": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "billedHours": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rentalBilling": {
+          "enum": [
+            "hourly",
+            "period",
+            null
+          ]
+        },
+        "inputTokens": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "outputTokensIncludingReasoning": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "evidenceBasis": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "successfulRequests": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerSuccess": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tokenBilling": {
+          "enum": [
+            "all-requests-metered",
+            "discounted-or-exempt",
+            null
+          ]
+        },
+        "measurement": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "task": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "modelRevision": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "qualityProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "trafficProtocol": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "region": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "window": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "retryPolicy": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "report": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "documented": {
+              "type": "boolean"
+            },
+            "quality": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "peakRequestsPerSecond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measuredRequests": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "measuredReplicas": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "p95TTFTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "p95TPOTms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "configuration": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "measuredHours": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sustainedRequestsPerSecond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "provider": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "sku": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "measurementDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "measuredAttempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "acceptedSuccesses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "endpointLimits": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "task",
+            "modelRevision",
+            "qualityProtocol",
+            "trafficProtocol",
+            "region",
+            "window",
+            "retryPolicy",
+            "report",
+            "documented",
+            "quality",
+            "peakRequestsPerSecond",
+            "measuredRequests",
+            "measuredReplicas",
+            "p95TTFTms",
+            "p95TPOTms",
+            "configuration",
+            "measuredHours",
+            "sustainedRequestsPerSecond",
+            "provider",
+            "sku",
+            "measurementDate",
+            "measuredAttempts",
+            "acceptedSuccesses"
+          ],
+          "additionalProperties": false
+        },
+        "tokenDemand": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "eligibilityReason": {
+          "enum": [
+            null,
+            "missing-evidence",
+            "workload-mismatch",
+            "quote-identity-mismatch",
+            "unverified-evidence",
+            "quality-or-success-threshold",
+            "latency-threshold",
+            "insufficient-measured-capacity",
+            "inconsistent-or-insufficient-duration",
+            "incompatible-token-coverage",
+            "missing-endpoint-limits"
+          ]
+        },
+        "cloudProduct": {
+          "enum": [
+            "vm",
+            "managed",
+            null
+          ]
+        },
+        "setupPerUnit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "operationsPerUnitMonth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "allocatedCapital": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cashOutlay": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "energyKWh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "energyCost": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "outputTokenMode": {
+          "enum": [
+            "inclusive",
+            "separate",
+            null
+          ]
+        },
+        "visibleOutputTokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "separateReasoningTokens": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "basis",
+        "method",
+        "quote",
+        "cost",
+        "replicas",
+        "plannedHours",
+        "billedHours",
+        "rentalBilling",
+        "inputTokens",
+        "outputTokensIncludingReasoning",
+        "eligible",
+        "evidenceBasis",
+        "successfulRequests",
+        "costPerSuccess",
+        "tokenBilling",
+        "measurement",
+        "tokenDemand",
+        "eligibilityReason",
+        "cloudProduct",
+        "setupPerUnit",
+        "operationsPerUnitMonth",
+        "allocatedCapital",
+        "cashOutlay",
+        "energyKWh",
+        "energyCost",
+        "outputTokenMode",
+        "visibleOutputTokens",
+        "separateReasoningTokens"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "INVALID_INPUT",
+                "INTERNAL_ERROR"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "path",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/power"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/power"
+        },
+        "right": {
+          "$ref": "#/$defs/power"
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "comparable",
+                "comparable-user-evidence",
+                "ineligible"
+              ]
+            },
+            "delta": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "delta"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/electricity"
+    },
+    {
+      "$ref": "#/$defs/opex"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/opex"
+        },
+        "right": {
+          "$ref": "#/$defs/opex"
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "comparable",
+                "comparable-user-evidence",
+                "ineligible"
+              ]
+            },
+            "delta": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "delta"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/capex"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/capex"
+        },
+        "right": {
+          "$ref": "#/$defs/capex"
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "comparable",
+                "comparable-user-evidence",
+                "ineligible"
+              ]
+            },
+            "delta": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "delta"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/gpu"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/gpu"
+        },
+        "right": {
+          "$ref": "#/$defs/gpu"
+        },
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "comparable",
+                "comparable-user-evidence",
+                "ineligible"
+              ]
+            },
+            "delta": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "reason": {
+              "enum": [
+                null,
+                "requires-two-eligible-options",
+                "comparison-basis-mismatch"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "delta",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

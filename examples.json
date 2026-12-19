@@ -1,0 +1,145 @@
+{
+  "power": {
+    "currency": "EUR",
+    "tax": "excluding-recoverable",
+    "period": "synthetic-year",
+    "scope": "explicit-electricity-only",
+    "mode": "it",
+    "itMW": 10,
+    "hours": 8000,
+    "loadFraction": 0.75,
+    "pue": 1.5,
+    "purchasedFraction": 1,
+    "ratePerMWh": 100,
+    "calendarYear": 2026
+  },
+  "electricity": {
+    "profile": {
+      "band": "IE",
+      "tax": "excluding-recoverable",
+      "currency": "EUR",
+      "period": "2026-S1",
+      "customer": "non-household"
+    },
+    "observations": [
+      {
+        "band": "IE",
+        "tax": "excluding-recoverable",
+        "currency": "EUR",
+        "period": "2025-S1",
+        "country": "AA",
+        "pricePerKWh": 0.1,
+        "status": "observed",
+        "source": "synthetic",
+        "customer": "non-household"
+      },
+      {
+        "band": "IE",
+        "tax": "excluding-recoverable",
+        "currency": "EUR",
+        "period": "2026-S1",
+        "country": "AA",
+        "pricePerKWh": 0.12,
+        "status": "observed",
+        "source": "synthetic",
+        "customer": "non-household"
+      },
+      {
+        "band": "IE",
+        "tax": "excluding-recoverable",
+        "currency": "EUR",
+        "period": "2026-S1",
+        "country": "BB",
+        "pricePerKWh": 0.08,
+        "status": "observed",
+        "source": "synthetic",
+        "customer": "non-household"
+      },
+      {
+        "band": "IE",
+        "tax": "excluding-recoverable",
+        "currency": "EUR",
+        "period": "2026-S1",
+        "country": "CC",
+        "pricePerKWh": null,
+        "status": "missing",
+        "source": "synthetic",
+        "customer": "non-household"
+      }
+    ]
+  },
+  "opex": {
+    "currency": "EUR",
+    "tax": "excluding-recoverable",
+    "period": "synthetic-year",
+    "scope": "explicit-electricity-only",
+    "power": {
+      "currency": "EUR",
+      "tax": "excluding-recoverable",
+      "period": "synthetic-year",
+      "scope": "explicit-electricity-only",
+      "mode": "it",
+      "itMW": 10,
+      "hours": 8000,
+      "loadFraction": 0.75,
+      "pue": 1.5,
+      "purchasedFraction": 1,
+      "ratePerMWh": 100,
+      "calendarYear": 2026
+    },
+    "categories": {
+      "nonElectricCooling": 100000,
+      "water": 100000,
+      "maintenance": 500000,
+      "staffing": 200000,
+      "network": 100000,
+      "other": 100000
+    },
+    "calendarYear": 2026,
+    "includedIn": {},
+    "coverageConfirmed": true
+  },
+  "capex": {
+    "currency": "EUR",
+    "tax": "excluding-recoverable",
+    "period": "synthetic-year",
+    "scope": "facility excluding IT",
+    "capex": 85000000,
+    "denominator": "IT",
+    "priceYear": 2026,
+    "estimateStatus": "budget",
+    "source": "synthetic",
+    "capacity": 10,
+    "capacityUnit": "MW",
+    "itSubtype": "design-critical",
+    "phase": "phase-1",
+    "ownership": "owner-built",
+    "fxBasis": "native",
+    "ownershipShare": 100,
+    "constructionType": "new-build",
+    "maturity": "design",
+    "technicalStandard": "synthetic standard"
+  },
+  "gpu": {
+    "currency": "EUR",
+    "tax": "excluding-recoverable",
+    "period": "synthetic-month",
+    "scope": "inference-service",
+    "method": "rental",
+    "requests": 1000,
+    "fixedCost": 0,
+    "requestsPerReplica": 1000,
+    "plannedHours": 10,
+    "minimumHours": 0,
+    "billingIncrementHours": 1,
+    "hourlyRate": 10,
+    "variablePerRequest": 0,
+    "rentalBilling": "hourly",
+    "quoteDate": "2026-12-19",
+    "quoteSource": "synthetic quote",
+    "quoteConfiguration": "synthetic-config",
+    "quoteProvider": "Synthetic provider",
+    "quoteSku": "Synthetic SKU",
+    "quoteRegion": "AA"
+  }
+}
